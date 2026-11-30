@@ -4376,11 +4376,8 @@
 !*  End of itermx loop
 !***
 !
-      if(io_pe.eq.1) then
-        if(iwrt(it,nplot).eq.0) then
-!                  +++++
-!       if(mod(it,10).eq.1) then
-!
+      if(io_pe.eq.1 .and. iwrt(it,nplot).eq.0) then
+! 
         call lblbot (t8)
 !
         do k= 0,mz-1
@@ -4426,25 +4423,24 @@
                      iperio,itag,'bx by bz',8)
 !
         call cplot3 (qqq,real(xmax),real(ymax),real(zmax),'ion+e dn',8)
-!
         close(77)
 !
-        end if
-      end if
 !
-      if(.false.) then
-!     if(iwrt(it,nha).eq.0 .and. io_pe.eq.1) then
+!       if(.false.) then
+        if(.true.) then
         open (unit=11,file=praefixc//'.11'//suffix2,             & 
               status='unknown',position='append',form='formatted')
+        write(11,*) 'EM fields ex,ey,ez,bx,by,bz, t8=',t8
 !
         i= mx/2
-        j= my/2
-        do k= 0,mz-1
+        k= mz/2
+        do j= 0,my-1,5
         write(11,'(3i4,1p6d12.3)') i,j,k,ex(i,j,k),ey(i,j,k),ez(i,j,k), &
                       bx(i,j,k),by(i,j,k),bz(i,j,k)
         end do
-!
         close(11)
+        end if
+!*
       end if
 !
       return
@@ -7489,21 +7485,33 @@
 !                       sym= -1: (odd, even,odd)   -1 0 (1) 2 3
 !                       sym=  1: (even,odd,even)
 !***
-      js= 1         ! a(-2) <-> e(2), a(-1) <-> e(1)
-      do k= 0,mz-1  !  ex() to ax() of opposite sign
-      do i= 0,mx-1
-      ax(i,-js,k)=  sym* ex(i,js,k)
-      ay(i,-js,k)= -sym* ey(i,js,k)
-      az(i,-js,k)=  sym* ez(i,js,k)
-      end do
-      end do
-!                       my-2 my-1 (my) my+1 my+2
-      js= 1        ! a(my+2) <-> e(my-2), a(my+1) <-> e(my-1)
+      js= 1   
       do k= 0,mz-1 
-      do i= 0,mx-1
-      ax(i,my+js,k)=  sym* ex(i,my-js,k)
-      ay(i,my+js,k)= -sym* ey(i,my-js,k)
-      az(i,my+js,k)=  sym* ez(i,my-js,k)
+      do i= 0,mx-1 
+      if(sym.lt.0.d0) then
+        ax(i,-js,k)= 0
+        ay(i,-js,k)= -ey(i,js,k)
+        az(i,-js,k)= 0
+      else
+        ax(i,-js,k)= ex(i,js,k)
+        ay(i,-js,k)= 0
+        az(i,-js,k)= ez(i,js,k)
+      end if 
+      end do
+      end do
+!   
+      js= 1 
+      do k= 0,mz-1 
+      do i= 0,mx-1 
+      if(sym.lt.0.d0) then
+        ax(i,my+js,k)= 0
+        ay(i,my+js,k)= -ey(i,my-js,k)
+        az(i,my+js,k)= 0
+      else
+        ax(i,my+js,k)= ex(i,my-js,k)
+        ay(i,my+js,k)= 0
+        az(i,my+js,k)= ez(i,my-js,k)
+      end if 
       end do
       end do
 !***
@@ -8883,11 +8891,11 @@
         open (unit=11,file=praefixc//'.11'//suffix2,             & 
               status='unknown',position='append',form='formatted')
 !
-        write(11,*) 'Particles in the y-direction. /init/ '
-        do kk= 1,my 
-        write(11,993) kk,kss(kk)
-  993   format(' kk,kss(kk)=',i6,i10)
-        end do
+!       write(11,*) 'Particles in the y-direction. /init/ '
+!       do kk= 1,my 
+!       write(11,993) kk,kss(kk)
+! 993   format(' kk,kss(kk)=',i6,i10)
+!       end do
 !
         write(11,*) 'init of npr= ',npr
         write(11,*) 'init of ksp= ',ksp
@@ -10681,7 +10689,7 @@
 ! 
 !---------------------------------------------------------
 !********************************
-!*  make postscript plot file.  *
+!*  Make postscript plot file.  *
 !********************************
 !
       hh= 0.60
@@ -10883,7 +10891,8 @@
         end do
 !
         if(iwrite) then
-          if(io_pe.eq.1) then
+          if(.false.) then
+!         if(io_pe.eq.1) then
             open (unit=11,file=praefixc//'.11'//suffix2,             & 
                   status='unknown',position='append',form='formatted')
             write(11,990) j,a(jk)
