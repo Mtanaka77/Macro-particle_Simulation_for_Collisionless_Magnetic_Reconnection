@@ -232,23 +232,23 @@
       if(ipar.eq.1) io_pe = 1
 !
 ! Check results if it is necessary
-      fortr51(1)='fortr.51'
-      fortr51(2)='fortr.52'
-      fortr51(3)='fortr.53'
-      fortr51(4)='fortr.54'
-      fortr51(5)='fortr.55'
-      fortr51(6)='fortr.56'
-      fortr51(7)='fortr.57'
-      fortr51(8)='fortr.58'
+!      fortr51(1)='fortr.51'
+!      fortr51(2)='fortr.52'
+!      fortr51(3)='fortr.53'
+!      fortr51(4)='fortr.54'
+!      fortr51(5)='fortr.55'
+!      fortr51(6)='fortr.56'
+!      fortr51(7)='fortr.57'
+!      fortr51(8)='fortr.58'
 !*
-      fortr61(1)='fortr.61'
-      fortr61(2)='fortr.62'
-      fortr61(3)='fortr.63'
-      fortr61(4)='fortr.64'
-      fortr61(5)='fortr.65'
-      fortr61(6)='fortr.66'
-      fortr61(7)='fortr.67'
-      fortr61(8)='fortr.68'
+!      fortr61(1)='fortr.61'
+!      fortr61(2)='fortr.62'
+!      fortr61(3)='fortr.63'
+!      fortr61(4)='fortr.64'
+!      fortr61(5)='fortr.65'
+!      fortr61(6)='fortr.66'
+!      fortr61(7)='fortr.67'
+!      fortr61(8)='fortr.68'
 !
 !     open (unit=50+ipar,file=fortr51(ipar),form='formatted')
 !     open (unit=60+ipar,file=fortr61(ipar),form='formatted')
