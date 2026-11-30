@@ -8526,13 +8526,27 @@
       end if
 !
 !***********************************************************************
-      if(kstart.ne.0) return
+      if(kstart.ne.0) then
+!
+        if(io_pe.eq.1) then
+        open (unit=11,file=praefixc//'.11'//suffix2,             & 
+              status='unknown',position='append',form='formatted')
+!
+        write(11,*)
+        write(11,*) '# From /init/, kstart=',kstart
+        close(11)
+        end if
+!
+        return
+      end if
 !***********************************************************************
+!
+!   kstart= 0
 !-----------------------------------------------------------------------
-!*    the initial fields  ex - bz, ex0 - bz0 are re-defined
+!*    The initial fields  ex - bz, ex0 - bz0 are re-defined
 !*    in emfld0  (called in trans).
 !-----------------------------------------------------------------------
-!     to avoid overflow in movers at t= 0, needs some fields.
+!     To avoid overflow in movers at t= 0, needs some fields.
 !
       do ijk= 1,mxyzA  !<-- All points included extended ones
       ex(ijk)= 0
@@ -9621,7 +9635,7 @@
                    qqwi,qqwe,(vthx(i),i=1,4),(vthz(i),i=1,4),        &
                    (vdr(i),i=1,4),(vbeam(i),i=1,4),&
                    efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,  &
-                   ((edec(i,j),i=1,3000),j=1,4)
+                   ((edec(i,j),i=1,3000),j=1,12)
         write(12)  tdec
 !
         write(12)  ex,ey,ez,bx,by,bz,ex0,ey0,ez0,bx0,by0,bz0
@@ -9668,7 +9682,7 @@
                qqwi,qqwe,(vthx(i),i=1,4),(vthz(i),i=1,4),        &
                (vdr(i),i=1,4),(vbeam(i),i=1,4),&
                efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,  &
-               ((edec(i,j),i=1,3000),j=1,4)
+               ((edec(i,j),i=1,3000),j=1,12)
       read(12)  tdec
 !
       read(12)  ex,ey,ez,bx,by,bz,ex0,ey0,ez0,bx0,by0,bz0
