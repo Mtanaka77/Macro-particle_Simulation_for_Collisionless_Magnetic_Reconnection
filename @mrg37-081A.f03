@@ -152,14 +152,14 @@
                      q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  & 
                      qqwi,qqwe,vthx,vthz,vdr,vbeam,                  &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
-                     edec
+                     edec,tdec
       common/parm2/  xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,   &
                      qspec(4),wspec(4),veth,te_by_ti,wce_by_wpe,thb, &
                      rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     &
                      q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
                      qqwi,qqwe,vthx(4),vthz(4),vdr(4),vbeam(4),      &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
-                     edec(3000,12)
+                     edec(3000,12),tdec(3000)
 !
       real(C_float)  plodx
       integer(C_INT) kploy,kploz
@@ -630,9 +630,6 @@
       integer(C_INT) io_pe
       common/iope66/ io_pe
 !* 
-      real(C_DOUBLE) tdec(3000)  !<-- DOUBLE
-      common/ehist/  tdec
-!
       integer(C_INT) it,ldec,iaver,ifilx,ifily,ifilz,iloadp,         &
                      itermx,iterfx,itersx,nspec,nfwrt,npwrt,         &
                      nha,nplot,nhist
@@ -642,18 +639,18 @@
 !
       real(C_DOUBLE) xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,   &
                      qspec,wspec,veth,te_by_ti,wce_by_wpe,thb,       &
-                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     & 
-                     q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
+                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     &
+                     q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  & 
                      qqwi,qqwe,vthx,vthz,vdr,vbeam,                  &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
-                     edec
+                     edec,tdec
       common/parm2/  xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,   &
                      qspec(4),wspec(4),veth,te_by_ti,wce_by_wpe,thb, &
                      rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     &
                      q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
                      qqwi,qqwe,vthx(4),vthz(4),vdr(4),vbeam(4),      &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
-                     edec(3000,12)
+                     edec(3000,12),tdec(3000)
 !
       real(C_DOUBLE) dtsav,adtsav,hdtsav,gnu0,cs
       real(C_DOUBLE) ase,asb,asl,we,wb,wl
@@ -681,7 +678,7 @@
         t8= -dt ! 
 !
         iaver= 0
-        ldec= 1  ! at the start time
+        ldec= 1         ! at the start time
         tdec(ldec)= t8
 !
         dtsav=  dt
@@ -1107,18 +1104,19 @@
 !
       real(C_DOUBLE) xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,   &
                      qspec,wspec,veth,te_by_ti,wce_by_wpe,thb,       &
-                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,      & 
-                     q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
+                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     &
+                     q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  & 
                      qqwi,qqwe,vthx,vthz,vdr,vbeam,                  &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
-                     edec
+                     edec,tdec
       common/parm2/  xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,   &
                      qspec(4),wspec(4),veth,te_by_ti,wce_by_wpe,thb, &
-                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,      &
+                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     &
                      q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
                      qqwi,qqwe,vthx(4),vthz(4),vdr(4),vbeam(4),      &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
-                     edec(3000,12)
+                     edec(3000,12),tdec(3000)
+!
       real(C_DOUBLE) wkix,wkih,wkex,wkeh,wxsq,whsq
       common/wkinel/ wkix,wkih,wkex,wkeh
 !
@@ -1335,6 +1333,7 @@
 !
 !        +++++++++++++++++
       if(iwrt(it,nha).eq.0 .and. io_pe.eq.1) then
+!
       if(ksp.eq.1) then
         edec(ldec,5)= wkix
         edec(ldec,6)= wkih
@@ -1447,18 +1446,18 @@
 !
       real(C_DOUBLE) xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,   &
                      qspec,wspec,veth,te_by_ti,wce_by_wpe,thb,       &
-                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,      &
-                     q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
+                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     &
+                     q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  & 
                      qqwi,qqwe,vthx,vthz,vdr,vbeam,                  &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
-                     edec
+                     edec,tdec
       common/parm2/  xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,   &
                      qspec(4),wspec(4),veth,te_by_ti,wce_by_wpe,thb, &
-                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,      &
+                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     &
                      q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
                      qqwi,qqwe,vthx(4),vthz(4),vdr(4),vbeam(4),      &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
-                     edec(3000,12)
+                     edec(3000,12),tdec(3000)
 !
       real(C_DOUBLE) xx,fxl,fxc,fxr,fyr,fyl,zz,fzl,fzc,fzr, &
                      exi,eyi,ezi,bxi,byi,bzi,               &
@@ -1682,18 +1681,18 @@
 !
       real(C_DOUBLE) xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,   &
                      qspec,wspec,veth,te_by_ti,wce_by_wpe,thb,       &
-                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,      & 
-                     q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
+                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     &
+                     q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  & 
                      qqwi,qqwe,vthx,vthz,vdr,vbeam,                  &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
-                     edec
+                     edec,tdec
       common/parm2/  xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,   &
                      qspec(4),wspec(4),veth,te_by_ti,wce_by_wpe,thb, &
-                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,      &
+                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     &
                      q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
                      qqwi,qqwe,vthx(4),vthz(4),vdr(4),vbeam(4),      &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
-                     edec(3000,12)
+                     edec(3000,12),tdec(3000)
 !
       real(C_DOUBLE) wkix,wkih,wkex,wkeh,wxsq,whsq
       common/wkinel/ wkix,wkih,wkex,wkeh
@@ -1843,18 +1842,18 @@
 !
       real(C_DOUBLE) xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,   &
                      qspec,wspec,veth,te_by_ti,wce_by_wpe,thb,       &
-                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,      & 
-                     q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
+                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     &
+                     q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  & 
                      qqwi,qqwe,vthx,vthz,vdr,vbeam,                  &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
-                     edec
+                     edec,tdec
       common/parm2/  xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,   &
                      qspec(4),wspec(4),veth,te_by_ti,wce_by_wpe,thb, &
-                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,      &
+                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     &
                      q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
                      qqwi,qqwe,vthx(4),vthz(4),vdr(4),vbeam(4),      &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
-                     edec(3000,12)
+                     edec(3000,12),tdec(3000)
       integer(C_INT) l
 !
       real(C_DOUBLE) gx,gy,gz,hx,hx2,hxsq,hy,hy2,hysq,hz,hz2,hzsq, &
@@ -1918,18 +1917,18 @@
 !
       real(C_DOUBLE) xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,   &
                      qspec,wspec,veth,te_by_ti,wce_by_wpe,thb,       &
-                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,      & 
-                     q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
+                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     &
+                     q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  & 
                      qqwi,qqwe,vthx,vthz,vdr,vbeam,                  &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
-                     edec
+                     edec,tdec
       common/parm2/  xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,   &
                      qspec(4),wspec(4),veth,te_by_ti,wce_by_wpe,thb, &
-                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,      &
+                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     &
                      q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
                      qqwi,qqwe,vthx(4),vthz(4),vdr(4),vbeam(4),      &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
-                     edec(3000,12)
+                     edec(3000,12),tdec(3000)
       integer(C_INT) l
 !
       real(C_DOUBLE) gx,gy,gz,hx,hx2,hxsq,hy,hy2,hysq,hz,hz2,hzsq, &
@@ -1993,18 +1992,18 @@
 !
       real(C_DOUBLE) xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,   &
                      qspec,wspec,veth,te_by_ti,wce_by_wpe,thb,       &
-                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,      & 
-                     q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
+                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     &
+                     q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  & 
                      qqwi,qqwe,vthx,vthz,vdr,vbeam,                  &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
-                     edec
+                     edec,tdec
       common/parm2/  xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,   &
                      qspec(4),wspec(4),veth,te_by_ti,wce_by_wpe,thb, &
-                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,      &
+                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     &
                      q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
                      qqwi,qqwe,vthx(4),vthz(4),vdr(4),vbeam(4),      &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
-                     edec(3000,12)
+                     edec(3000,12),tdec(3000)
 !
       integer(C_INT) l
       real(C_DOUBLE) gx,gy,gz,hx,hx2,hxsq,hy,hy2,hysq,hz,hz2,hzsq, &
@@ -2075,18 +2074,18 @@
 !
       real(C_DOUBLE) xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,   &
                      qspec,wspec,veth,te_by_ti,wce_by_wpe,thb,       &
-                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,      & 
-                     q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
+                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     &
+                     q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  & 
                      qqwi,qqwe,vthx,vthz,vdr,vbeam,                  &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
-                     edec
+                     edec,tdec
       common/parm2/  xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,   &
                      qspec(4),wspec(4),veth,te_by_ti,wce_by_wpe,thb, &
-                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,      &
+                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     &
                      q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
                      qqwi,qqwe,vthx(4),vthz(4),vdr(4),vbeam(4),      &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
-                     edec(3000,12)
+                     edec(3000,12),tdec(3000)
       integer(C_INT) l
 !
       real(C_DOUBLE) gx,gy,gz,hx,hx2,hxsq,hy,hy2,hysq,hz,hz2,hzsq, &
@@ -2150,18 +2149,18 @@
 !
       real(C_DOUBLE) xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,   &
                      qspec,wspec,veth,te_by_ti,wce_by_wpe,thb,       &
-                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,      & 
-                     q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
+                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     &
+                     q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  & 
                      qqwi,qqwe,vthx,vthz,vdr,vbeam,                  &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
-                     edec
+                     edec,tdec
       common/parm2/  xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,   &
                      qspec(4),wspec(4),veth,te_by_ti,wce_by_wpe,thb, &
-                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,      &
+                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     &
                      q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
                      qqwi,qqwe,vthx(4),vthz(4),vdr(4),vbeam(4),      &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
-                     edec(3000,12)
+                     edec(3000,12),tdec(3000)
 !
       integer(C_INT) l
       real(C_DOUBLE) gx,gy,gz,hx,hx2,hxsq,hy,hy2,hysq,hz,hz2,hzsq, &
@@ -2242,18 +2241,19 @@
 ! 
       real(C_DOUBLE) xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,   &
                      qspec,wspec,veth,te_by_ti,wce_by_wpe,thb,       &
-                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,      & 
-                     q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
+                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     &
+                     q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  & 
                      qqwi,qqwe,vthx,vthz,vdr,vbeam,                  &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
-                     edec
+                     edec,tdec
       common/parm2/  xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,   &
                      qspec(4),wspec(4),veth,te_by_ti,wce_by_wpe,thb, &
-                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,      &
+                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     &
                      q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
                      qqwi,qqwe,vthx(4),vthz(4),vdr(4),vbeam(4),      &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
-                     edec(3000,12)
+                     edec(3000,12),tdec(3000)
+!
       integer(C_INT) i,j,k,ip,jp,kp,l,il,ir,jl,jr,kl,kr
       real(C_DOUBLE) xx,fxl,fxc,fxr,fyr,fyl,zz,fzl,fzc,fzr,  &
                      qq,qgamx,qgamy,qgamz
@@ -2447,18 +2447,19 @@
 ! 
       real(C_DOUBLE) xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,   &
                      qspec,wspec,veth,te_by_ti,wce_by_wpe,thb,       &
-                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     & 
-                     q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
+                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     &
+                     q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  & 
                      qqwi,qqwe,vthx,vthz,vdr,vbeam,                  &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
-                     edec
+                     edec,tdec
       common/parm2/  xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,   &
                      qspec(4),wspec(4),veth,te_by_ti,wce_by_wpe,thb, &
-                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,      &
+                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     &
                      q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
                      qqwi,qqwe,vthx(4),vthz(4),vdr(4),vbeam(4),      &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
-                     edec(3000,12)
+                     edec(3000,12),tdec(3000)
+!
       integer(C_INT) i,j,k,ip,jp,kp,il,ir,jl,jr,kl,kr,l,ierror
       real(C_DOUBLE) xx,fxl,fxc,fxr,fyr,fyl,zz,fzl,fzc,fzr, &
                      qgam
@@ -2599,18 +2600,18 @@
 ! 
       real(C_DOUBLE) xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,   &
                      qspec,wspec,veth,te_by_ti,wce_by_wpe,thb,       &
-                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,      & 
-                     q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
+                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     &
+                     q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  & 
                      qqwi,qqwe,vthx,vthz,vdr,vbeam,                  &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
-                     edec
+                     edec,tdec
       common/parm2/  xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,   &
                      qspec(4),wspec(4),veth,te_by_ti,wce_by_wpe,thb, &
-                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,      &
+                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     &
                      q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
                      qqwi,qqwe,vthx(4),vthz(4),vdr(4),vbeam(4),      &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
-                     edec(3000,12)
+                     edec(3000,12),tdec(3000)
       integer(C_INT) i,j,k,ip,jp,kp,il,ir,jl,jr,kl,kr,l,ierror
       real(C_DOUBLE) xx,fxl,fxc,fxr,fyr,fyl,zz,fzl,fzc,fzr,fmue
 !
@@ -2743,18 +2744,18 @@
 ! 
       real(C_DOUBLE) xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,   &
                      qspec,wspec,veth,te_by_ti,wce_by_wpe,thb,       &
-                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,      & 
-                     q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
+                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     &
+                     q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  & 
                      qqwi,qqwe,vthx,vthz,vdr,vbeam,                  &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
-                     edec
+                     edec,tdec
       common/parm2/  xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,   &
                      qspec(4),wspec(4),veth,te_by_ti,wce_by_wpe,thb, &
-                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,      &
+                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     &
                      q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
                      qqwi,qqwe,vthx(4),vthz(4),vdr(4),vbeam(4),      &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
-                     edec(3000,12)
+                     edec(3000,12),tdec(3000)
       integer(C_INT) i,j,k,ip,jp,kp,il,ir,jl,jr,kl,kr,l,ierror
       real(C_DOUBLE) xx,fxl,fxc,fxr,fyr,fyl,zz,fzl,fzc,fzr,fvhh
 !
@@ -2893,18 +2894,18 @@
 ! 
       real(C_DOUBLE) xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,   &
                      qspec,wspec,veth,te_by_ti,wce_by_wpe,thb,       &
-                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,      & 
-                     q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
+                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     &
+                     q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  & 
                      qqwi,qqwe,vthx,vthz,vdr,vbeam,                  &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
-                     edec
+                     edec,tdec
       common/parm2/  xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,   &
                      qspec(4),wspec(4),veth,te_by_ti,wce_by_wpe,thb, &
-                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,      &
+                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     &
                      q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
                      qqwi,qqwe,vthx(4),vthz(4),vdr(4),vbeam(4),      &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
-                     edec(3000,12)
+                     edec(3000,12),tdec(3000)
       integer(C_INT) i,j,k,ip,jp,kp,il,ir,jl,jr,kl,kr,l,ierror
       real(C_DOUBLE) xx,fxl,fxc,fxr,fyr,fyl,zz,fzl,fzc,fzr, &
                      bxs,bys,bzs,rbs,wmue,emuex,emuey,emuez
@@ -3456,18 +3457,18 @@
 !
       real(C_DOUBLE) xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,   &
                      qspec,wspec,veth,te_by_ti,wce_by_wpe,thb,       &
-                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,      & 
-                     q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
+                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     &
+                     q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  & 
                      qqwi,qqwe,vthx,vthz,vdr,vbeam,                  &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
-                     edec
+                     edec,tdec
       common/parm2/  xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,   &
                      qspec(4),wspec(4),veth,te_by_ti,wce_by_wpe,thb, &
-                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,      &
+                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     &
                      q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
                      qqwi,qqwe,vthx(4),vthz(4),vdr(4),vbeam(4),      &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
-                     edec(3000,12)
+                     edec(3000,12),tdec(3000)
 !
       real(C_DOUBLE) vrg1,rwd2,anbar
       common/vring/  vrg1
@@ -3779,9 +3780,6 @@
       real(C_float),dimension(0:mx-1,0:my,0:mz-1) :: &
                                      eex,eey,eez,bbx,bby,bbz,qqi,qqq
 !------------------------------------------------------------------
-      real(C_DOUBLE) tdec(3000)  !<-- DOUBLE
-      common/ehist/  tdec
-!
       integer(C_INT) pxl,pxc,pxr,pyl,pyc,pyr,pzl,pzc,pzr
       common/table/  pxl(-2:mx+1),pxc(-2:mx+1),pxr(-2:mx+1), &
                      pyl(-1:my+1),pyc(-1:my+1),pyr(-1:my+1), &
@@ -3805,14 +3803,14 @@
                      q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
                      qqwi,qqwe,vthx,vthz,vdr,vbeam,                  &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
-                     edec
+                     edec,tdec
       common/parm2/  xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,   &
                      qspec(4),wspec(4),veth,te_by_ti,wce_by_wpe,thb, &
                      rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,      &
                      q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
                      qqwi,qqwe,vthx(4),vthz(4),vdr(4),vbeam(4),      &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
-                     edec(3000,12)
+                     edec(3000,12),tdec(3000)
 !
       real(C_DOUBLE) wkix,wkih,wkex,wkeh
       common/wkinel/ wkix,wkih,wkex,wkeh
@@ -4358,7 +4356,8 @@
       ase= 0
 !
 !        +++++++++++++++++
-      if(iwrt(it,2*nha).eq.0 .and. io_pe.eq.1) then
+      if(iwrt(it,nha).eq.0 .and. io_pe.eq.1) then
+!
         edec(ldec,1)=  wb
         edec(ldec,2)=  we
         edec(ldec,3)=  wbp2
@@ -4497,18 +4496,18 @@
 !
       real(C_DOUBLE) xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,   &
                      qspec,wspec,veth,te_by_ti,wce_by_wpe,thb,       &
-                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     & 
-                     q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
+                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     &
+                     q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  & 
                      qqwi,qqwe,vthx,vthz,vdr,vbeam,                  &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
-                     edec
+                     edec,tdec
       common/parm2/  xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,   &
                      qspec(4),wspec(4),veth,te_by_ti,wce_by_wpe,thb, &
                      rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     &
                      q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
                      qqwi,qqwe,vthx(4),vthz(4),vdr(4),vbeam(4),      &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
-                     edec(3000,12)
+                     edec(3000,12),tdec(3000)
 !
       integer(C_INT) i,j,k,itrmx,iwrt,ierror
       real(C_DOUBLE) wsq
@@ -4695,18 +4694,18 @@
 !
       real(C_DOUBLE) xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,   &
                      qspec,wspec,veth,te_by_ti,wce_by_wpe,thb,       &
-                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,      & 
-                     q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
+                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     &
+                     q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  & 
                      qqwi,qqwe,vthx,vthz,vdr,vbeam,                  &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
-                     edec
+                     edec,tdec
       common/parm2/  xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,   &
                      qspec(4),wspec(4),veth,te_by_ti,wce_by_wpe,thb, &
-                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,      &
+                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     &
                      q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
                      qqwi,qqwe,vthx(4),vthz(4),vdr(4),vbeam(4),      &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
-                     edec(3000,12)
+                     edec(3000,12),tdec(3000)
 !
       integer(C_INT) i,j,k,ii,jj,kk,m
       real(C_DOUBLE) hxhy4,hxhz4,hyhz4,bxa,bya,bza,bss,     &
@@ -6777,18 +6776,19 @@
 !
       real(C_DOUBLE) xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,   &
                      qspec,wspec,veth,te_by_ti,wce_by_wpe,thb,       &
-                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,      &
-                     q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
+                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     &
+                     q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  & 
                      qqwi,qqwe,vthx,vthz,vdr,vbeam,                  &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
-                     edec
+                     edec,tdec
       common/parm2/  xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,   &
                      qspec(4),wspec(4),veth,te_by_ti,wce_by_wpe,thb, &
-                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,      &
+                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     &
                      q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
                      qqwi,qqwe,vthx(4),vthz(4),vdr(4),vbeam(4),      &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
-                     edec(3000,12)
+                     edec(3000,12),tdec(3000)
+!
       integer(C_INT) io_pe
       common/iope66/ io_pe
 !----------------------------------------------------------------------
@@ -7738,18 +7738,18 @@
 !
       real(C_DOUBLE) xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,   &
                      qspec,wspec,veth,te_by_ti,wce_by_wpe,thb,       &
-                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,      & 
-                     q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
+                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     &
+                     q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  & 
                      qqwi,qqwe,vthx,vthz,vdr,vbeam,                  &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
-                     edec
+                     edec,tdec
       common/parm2/  xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,   &
                      qspec(4),wspec(4),veth,te_by_ti,wce_by_wpe,thb, &
-                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,      &
+                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     &
                      q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
                      qqwi,qqwe,vthx(4),vthz(4),vdr(4),vbeam(4),      &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
-                     edec(3000,12)
+                     edec(3000,12),tdec(3000)
 !
       real(C_DOUBLE) wkix,wkih,wkex,wkeh
       common/wkinel/ wkix,wkih,wkex,wkeh
@@ -7892,18 +7892,18 @@
 !
       real(C_DOUBLE) xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,   &
                      qspec,wspec,veth,te_by_ti,wce_by_wpe,thb,       &
-                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,      & 
-                     q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
+                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     &
+                     q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  & 
                      qqwi,qqwe,vthx,vthz,vdr,vbeam,                  &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
-                     edec
+                     edec,tdec
       common/parm2/  xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,   &
                      qspec(4),wspec(4),veth,te_by_ti,wce_by_wpe,thb, &
-                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,      &
+                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     &
                      q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
                      qqwi,qqwe,vthx(4),vthz(4),vdr(4),vbeam(4),      &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
-                     edec(3000,12)
+                     edec(3000,12),tdec(3000)
 !
       integer(C_INT) iwrt,i,j
       logical  first/.true./
@@ -8028,18 +8028,18 @@
 !
       real(C_DOUBLE) xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,   &
                      qspec,wspec,veth,te_by_ti,wce_by_wpe,thb,       &
-                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,      & 
-                     q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
+                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     &
+                     q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  & 
                      qqwi,qqwe,vthx,vthz,vdr,vbeam,                  &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
-                     edec
+                     edec,tdec
       common/parm2/  xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,   &
                      qspec(4),wspec(4),veth,te_by_ti,wce_by_wpe,thb, &
-                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,      &
+                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     &
                      q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
                      qqwi,qqwe,vthx(4),vthz(4),vdr(4),vbeam(4),      &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
-                     edec(3000,12)
+                     edec(3000,12),tdec(3000)
 !
       real(C_DOUBLE) bxa,bya,bza,bs,vpara,vpx,ran
       integer(C_INT) ip,jp,kp,i,j,k,l
@@ -8211,18 +8211,18 @@
 !
       real(C_DOUBLE) xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,   &
                      qspec,wspec,veth,te_by_ti,wce_by_wpe,thb,       &
-                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,      &
-                     q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
+                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     &
+                     q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  & 
                      qqwi,qqwe,vthx,vthz,vdr,vbeam,                  &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
-                     edec
+                     edec,tdec
       common/parm2/  xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,   &
                      qspec(4),wspec(4),veth,te_by_ti,wce_by_wpe,thb, &
-                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,      &
+                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     &
                      q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
                      qqwi,qqwe,vthx(4),vthz(4),vdr(4),vbeam(4),      &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
-                     edec(3000,12)
+                     edec(3000,12),tdec(3000)
 !***
       integer(C_INT) i,j,k,l,ijk
       real(C_DOUBLE) vith,wg  !thb1,sn,cs
@@ -8697,18 +8697,18 @@
 !
       real(C_DOUBLE) xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,   &
                      qspec,wspec,veth,te_by_ti,wce_by_wpe,thb,       &
-                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,      & 
-                     q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
+                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     &
+                     q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  & 
                      qqwi,qqwe,vthx,vthz,vdr,vbeam,                  &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
-                     edec
+                     edec,tdec
       common/parm2/  xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,   &
                      qspec(4),wspec(4),veth,te_by_ti,wce_by_wpe,thb, &
-                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,      &
+                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     &
                      q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
                      qqwi,qqwe,vthx(4),vthz(4),vdr(4),vbeam(4),      &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
-                     edec(3000,12)
+                     edec(3000,12),tdec(3000)
 !***
       real(C_DOUBLE) arb,zcent,ycent1,ycent2,Ez00,vrg1
       common/profl/  arb,zcent,ycent1,ycent2,Ez00
@@ -9055,18 +9055,18 @@
 !
       real(C_DOUBLE) xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,   &
                      qspec,wspec,veth,te_by_ti,wce_by_wpe,thb,       &
-                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,      & 
-                     q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
+                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     &
+                     q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  & 
                      qqwi,qqwe,vthx,vthz,vdr,vbeam,                  &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
-                     edec
+                     edec,tdec
       common/parm2/  xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,   &
                      qspec(4),wspec(4),veth,te_by_ti,wce_by_wpe,thb, &
-                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,      &
+                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     &
                      q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
                      qqwi,qqwe,vthx(4),vthz(4),vdr(4),vbeam(4),      &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
-                     edec(3000,12)
+                     edec(3000,12),tdec(3000)
 !***
       real(C_DOUBLE) sq0,ssq0
       integer(C_INT) l
@@ -9169,18 +9169,18 @@
 !
       real(C_DOUBLE) xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,   &
                      qspec,wspec,veth,te_by_ti,wce_by_wpe,thb,       &
-                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,      & 
-                     q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
+                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     &
+                     q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  & 
                      qqwi,qqwe,vthx,vthz,vdr,vbeam,                  &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
-                     edec
+                     edec,tdec
       common/parm2/  xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,   &
                      qspec(4),wspec(4),veth,te_by_ti,wce_by_wpe,thb, &
-                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,      &
+                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     &
                      q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
                      qqwi,qqwe,vthx(4),vthz(4),vdr(4),vbeam(4),      &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
-                     edec(3000,12)
+                     edec(3000,12),tdec(3000)
 !
 !*    volume element r*dr*dtheta; r is included in funr.
 !
@@ -9266,9 +9266,6 @@
       integer(C_INT) io_pe
       common/iope66/ io_pe
 !
-      real(C_DOUBLE) tdec(3000)  !<-- DOUBLE
-      common/ehist/  tdec
-!
       character(len=54) :: elab(nhistm)
 !*
       integer(C_INT) it,ldec,iaver,ifilx,ifily,ifilz,iloadp,         &
@@ -9280,19 +9277,19 @@
 !
       real(C_DOUBLE) xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,   &
                      qspec,wspec,veth,te_by_ti,wce_by_wpe,thb,       &
-                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,      & 
-                     q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
+                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     &
+                     q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  & 
                      qqwi,qqwe,vthx,vthz,vdr,vbeam,                  &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
-                     edec
+                     edec,tdec
       common/parm2/  xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,   &
                      qspec(4),wspec(4),veth,te_by_ti,wce_by_wpe,thb, &
-                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,      &
+                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     &
                      q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
                      qqwi,qqwe,vthx(4),vthz(4),vdr(4),vbeam(4),      &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
-                     edec(3000,12)
-!                         +++++++
+                     edec(3000,12),tdec(3000)
+!
       real(C_float)  emax1a,emin1a,emax2a,emin2a,emax1,emin1, &
                      emax3a,emin3a,emax4a,emin4a,emax3,emin3, &
                      emax5a,emin5a,emax6a,emin6a,emax5,emin5, &
@@ -9416,18 +9413,18 @@
 !
       real(C_DOUBLE) xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,   &
                      qspec,wspec,veth,te_by_ti,wce_by_wpe,thb,       &
-                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,      & 
-                     q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
+                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     &
+                     q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  & 
                      qqwi,qqwe,vthx,vthz,vdr,vbeam,                  &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
-                     edec
+                     edec,tdec
       common/parm2/  xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,   &
                      qspec(4),wspec(4),veth,te_by_ti,wce_by_wpe,thb, &
-                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,      &
+                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     &
                      q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
                      qqwi,qqwe,vthx(4),vthz(4),vdr(4),vbeam(4),      &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
-                     edec(3000,12)
+                     edec(3000,12),tdec(3000)
 !
       integer(C_INT) j,l,l1
 !
@@ -9491,22 +9488,19 @@
 !
       real(C_DOUBLE) xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,   &
                      qspec,wspec,veth,te_by_ti,wce_by_wpe,thb,       &
-                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,      & 
-                     q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
+                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     &
+                     q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  & 
                      qqwi,qqwe,vthx,vthz,vdr,vbeam,                  &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
-                     edec
+                     edec,tdec
       common/parm2/  xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,   &
                      qspec(4),wspec(4),veth,te_by_ti,wce_by_wpe,thb, &
-                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,      &
+                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     &
                      q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
                      qqwi,qqwe,vthx(4),vthz(4),vdr(4),vbeam(4),      &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
-                     edec(3000,12)
+                     edec(3000,12),tdec(3000)
       real(C_float ) ctrans
-!
-      real(C_DOUBLE) tdec(3000)  !<-- DOUBLE
-      common/ehist/  tdec
 !
 !          +++++++                    +++++++
       real(C_float),dimension(-2:mx+1,-1:my+1,-2:mz+1) :: &
@@ -9635,8 +9629,7 @@
                    qqwi,qqwe,(vthx(i),i=1,4),(vthz(i),i=1,4),        &
                    (vdr(i),i=1,4),(vbeam(i),i=1,4),&
                    efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,  &
-                   ((edec(i,j),i=1,3000),j=1,12)
-        write(12)  tdec
+                   ((edec(i,j),i=1,3000),j=1,12),tdec
 !
         write(12)  ex,ey,ez,bx,by,bz,ex0,ey0,ez0,bx0,by0,bz0
         write(12)  qix,qiy,qiz,qex,qey,qez,emx,emy,emz,qi,qe 
@@ -9676,14 +9669,13 @@
                nfwrt,npwrt,nha,nplot,nhist
       read(12) xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,     &
                (qspec(i),i=1,4),(wspec(i),i=1,4),                &
-               veth,te_by_ti,wce_by_wpe,thb,         &
+               veth,te_by_ti,wce_by_wpe,thb,                     &
                rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,       &
                q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,    &
                qqwi,qqwe,(vthx(i),i=1,4),(vthz(i),i=1,4),        &
                (vdr(i),i=1,4),(vbeam(i),i=1,4),&
                efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,  &
-               ((edec(i,j),i=1,3000),j=1,12)
-      read(12)  tdec
+               ((edec(i,j),i=1,3000),j=1,12),tdec
 !
       read(12)  ex,ey,ez,bx,by,bz,ex0,ey0,ez0,bx0,by0,bz0
       read(12)  qix,qiy,qiz,qex,qey,qez,emx,emy,emz,qi,qe
