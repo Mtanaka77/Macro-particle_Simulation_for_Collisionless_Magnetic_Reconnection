@@ -3831,14 +3831,19 @@
 !
       integer(C_INT) io_pe
       common/iope66/ io_pe
-!
-!*  itermx= 1 
 ! 
-      go to 1000
+!***********************************************************************
+!* 1. Accumulate the source moments in fulmov (ipc).                   *
+!***********************************************************************
+!-----------------------------------------------------------------------
+!*  Define rhsx-rhsz for points of the inner domain.  
+!-----------------------------------------------------------------------
+!  Need rhsx-rhsz: expanded later
 !
-!--------------------------
-      entry prefld
-!--------------------------
+!  The subroutine /prefld/ is at the bottom of this /emfield/.:
+!  itermx= 1 
+!
+      logical :: if_magnet= .false.  
 !
       do k= 0,mz-1
       do j= 0,my
@@ -3850,68 +3855,7 @@
       end do
       end do
 !
-!
-      do k= 0,mz-1
-      do j= 1,my-1
-      do i= 0,mx-1
-      ir= pxr(i)
-      il= pxl(i)
-!
-      kr= pzr(k)
-      kl= pzl(k)
-!
-      bx(i,j,k)= bx0(i,j,k) +dt*( (eya(i,j,kr)  -eya(i,j,kl))/hz2  &
-                                 -(eza(i,j+1,k) -eza(i,j-1,k))/hy2)
-!
-      by(i,j,k)= by0(i,j,k) +dt*( (eza(ir,j,k) -eza(il,j,k))/hx2   &
-                                 -(exa(i,j,kr) -exa(i,j,kl))/hz2 )
-!
-      bz(i,j,k)= bz0(i,j,k) +dt*( (exa(i,j+1,k) -exa(i,j-1,k))/hy2 &
-                                 -(eya(ir,j,k) -eya(il,j,k))/hx2 )
-      end do
-      end do
-      end do
-!
-!
-      do k= 0,mz-1
-      do i= 0,mx-1
-      ir= pxr(i)
-      il= pxl(i)
-!
-      kr= pzr(k)
-      kl= pzl(k)
 !*
-      bx(i,0,k)= bx0(i,0,k) +dt*( (eya(i,0,kr) -eya(i,0,kl))/hz2 &
-                                -2*eza(i,1,k)/hy2) 
-      by(i,0,k)= 0
-      bz(i,0,k)= bz0(i,0,k) +dt*(-(eya(ir,0,k) -eya(il,0,k))/hx2 &
-                                +2*exa(i,1,k)/hy2) 
-!
-      bx(i,my,k)= bx0(i,my,k) +dt*( (eya(i,my,kr) -eya(i,my,kl))/hz2 &
-                                 +2*eza(i,my,k)/hy2)
-      by(i,my,k)= 0
-      bz(i,my,k)= bz0(i,my,k) +dt*(-(eya(ir,my,k) -eya(il,my,k))/hx2 &
-                                 -2*exa(i,my,k)/hy2) 
-      end do
-      end do
-!
-!*  Anchor field (smooth).
-!
-!     syme= -1
-!     call filt3e (ex,ey,ez,0.,0.,0.,ifilx,ifily,ifilz,syme)
-!-------------------
-      return
-!-------------------
-!
-!***********************************************************************
-!* 1. Accumulate the source moments in fulmov (ipc).                   *
-!***********************************************************************
-!-----------------------------------------------------------------------
-!*  Define rhsx-rhsz for points of the inner domain.  
-!-----------------------------------------------------------------------
-!  Need rhsx-rhsz: expanded later
- 1000 continue
-!
       hxhy4= hx2*hy2  !<<- aldt2 description is hxhy4
       hxhz4= hx2*hz2
       hyhz4= hy2*hz2 
@@ -4064,6 +4008,8 @@
 !*  The magnetic terms and magnetization current (pseudo drift current).
 !-----------------------------------------------------------------------
 !
+      if(if_magnet) then
+!*
       do k= 0,mz-1
       do j= 1,my-1 
       do i= 0,mx-1
@@ -4160,6 +4106,8 @@
       end do
       end do
       end do
+!*
+      end if
 !
 !***********************************************************************
 !* 3. The RHS of the field-particle coupled equation.                  *
@@ -4439,10 +4387,78 @@
         end do
         close(11)
         end if
-!*
-      end if
 !
+      end if
+!*
       return
+!
+!--------------------------
+      entry prefld
+!--------------------------
+!
+      do k= 0,mz-1
+      do j= 0,my
+      do i= 0,mx-1
+      exa(i,j,k) = aimpl*ex(i,j,k) +(1.d0-aimpl)*ex0(i,j,k)
+      eya(i,j,k) = aimpl*ey(i,j,k) +(1.d0-aimpl)*ey0(i,j,k)
+      eza(i,j,k) = aimpl*ez(i,j,k) +(1.d0-aimpl)*ez0(i,j,k)
+      end do
+      end do
+      end do
+!
+!
+      do k= 0,mz-1
+      do j= 1,my-1
+      do i= 0,mx-1
+      ir= pxr(i)
+      il= pxl(i)
+!
+      kr= pzr(k)
+      kl= pzl(k)
+!
+      bx(i,j,k)= bx0(i,j,k) +dt*( (eya(i,j,kr)  -eya(i,j,kl))/hz2  &
+                                 -(eza(i,j+1,k) -eza(i,j-1,k))/hy2)
+!
+      by(i,j,k)= by0(i,j,k) +dt*( (eza(ir,j,k) -eza(il,j,k))/hx2   &
+                                 -(exa(i,j,kr) -exa(i,j,kl))/hz2 )
+!
+      bz(i,j,k)= bz0(i,j,k) +dt*( (exa(i,j+1,k) -exa(i,j-1,k))/hy2 &
+                                 -(eya(ir,j,k) -eya(il,j,k))/hx2 )
+      end do
+      end do
+      end do
+!
+!
+      do k= 0,mz-1
+      do i= 0,mx-1
+      ir= pxr(i)
+      il= pxl(i)
+!
+      kr= pzr(k)
+      kl= pzl(k)
+!*
+      bx(i,0,k)= bx0(i,0,k) +dt*( (eya(i,0,kr) -eya(i,0,kl))/hz2 &
+                                -2*eza(i,1,k)/hy2) 
+      by(i,0,k)= 0
+      bz(i,0,k)= bz0(i,0,k) +dt*(-(eya(ir,0,k) -eya(il,0,k))/hx2 &
+                                +2*exa(i,1,k)/hy2) 
+!
+      bx(i,my,k)= bx0(i,my,k) +dt*( (eya(i,my,kr) -eya(i,my,kl))/hz2 &
+                                 +2*eza(i,my,k)/hy2)
+      by(i,my,k)= 0
+      bz(i,my,k)= bz0(i,my,k) +dt*(-(eya(ir,my,k) -eya(il,my,k))/hx2 &
+                                 -2*exa(i,my,k)/hy2) 
+      end do
+      end do
+!
+!*  Anchor field (smooth).
+!
+!     syme= -1
+!     call filt3e (ex,ey,ez,0.,0.,0.,ifilx,ifily,ifilz,syme)
+!-------------------
+      return
+!-------------------
+!
       end subroutine emfild
 !
 !
@@ -6163,7 +6179,7 @@
       end do
       end do
 !
-!   call wwstbb (w0,wp,np1,np2,ipar,i0,ierr)
+      call wwstbb (w0,wp,np1,np2,ipar,i0,ierr)
 !
       if ( iblk.eq.2 ) then
 !
@@ -8534,6 +8550,7 @@
 !
         write(11,*)
         write(11,*) '# From /init/, kstart=',kstart
+        write(11,*) ' time t8=',t8
         close(11)
         end if
 !
