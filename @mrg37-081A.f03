@@ -106,8 +106,8 @@
 !*  tr 'A-Z' 'a-z' <@mrg3.f >@mrg37.f03
 !*
 !* >> gfortran (Generic)
-!* $ mpif90 -mcmodel=medium -fPIC -o ax.out -O2 @mrg37-081A-7.f03 &> log
-!* $ mpiexec -n 6 ax.out &  !! number_of_cpu's 
+!* $ mpif90 -mcmodel=medium -fPIC -O2 @mrg37-081A.f03 &> log
+!* $ mpiexec -n 6 a.out &  !! number_of_cpu's 
 !*
 !* >> PGFortran (if installed)
 !* $ mpif90 -mcmodel=medium -fast -tp=px -O2 @mrg37-081A.f03 &> log
@@ -3258,16 +3258,16 @@
       real(C_DOUBLE),dimension(-2:mx+1,-1:my+1,-2:mz+1) :: ax,ay,az
       integer(C_INT) i,j,k
 !***
-!  Collapse the array ax(-2:mx+1,-1:my+1,-2:mz+1) into the interior 
-!  array of ax(0:mx-1,0:my,0:mz-1).
+!  Collapse the initial array ax(-2:mx+1,-1:my+1,-2:mz+1)  
+!  into the interior array: ax(0:mx-1,0:my,0:mz-1)
 !  1) x-direction:
 !
       do i= -2,-1
       do j= -1,my+1 
-      do k= -2,mz+1 
-      ax(mx+i,j,k)= ax(mx+i,j,k) +ax(i,j,k)  ! ax(-1)+ax(mx-1) -> ax(mx-1)
-      ay(mx+i,j,k)= ay(mx+i,j,k) +ay(i,j,k) 
-      az(mx+i,j,k)= az(mx+i,j,k) +az(i,j,k)
+      do k= -2,mz+1            !<-- Fold back
+      ax(mx+i,j,k)= ax(i,j,k)  !<-- ax(-1) -> ax(mx-1)
+      ay(mx+i,j,k)= ay(i,j,k)  !   to ax(i+mx)
+      az(mx+i,j,k)= az(i,j,k)
       end do
       end do
       end do
@@ -3275,9 +3275,9 @@
       do i= mx,mx+1
       do j= -1,my+1
       do k= -2,mz+1
-      ax(i-mx,j,k)= ax(i-mx,j,k) +ax(i,j,k)  ! ax(0)+ax(mx) -> ax(0)
-      ay(i-mx,j,k)= ay(i-mx,j,k) +ay(i,j,k)
-      az(i-mx,j,k)= az(i-mx,j,k) +az(i,j,k)
+      ax(i-mx,j,k)= ax(i,j,k)  ! ax(mx) -> ax(0)
+      ay(i-mx,j,k)= ay(i,j,k)
+      az(i-mx,j,k)= az(i,j,k)
       end do
       end do
       end do
@@ -3285,20 +3285,20 @@
 !  2) y-direction
 !    Bound - fold back
 !
-!     j= -1 
+      j= -1 
       do k= -2,mz+1
       do i= 0,mx-1  
-      ax(i,0,k)= ax(i,0,k) +ax(i,-1,k) 
+      ax(i,0,k)= ax(i,0,k) +ax(i,-1,k) ! ax(0) +ax(-1) -> ax(0)
       ay(i,0,k)= ay(i,0,k) +ay(i,-1,k)
       az(i,0,k)= az(i,0,k) +az(i,-1,k)
       end do
       end do
 !
-!     j= my+1
+      j= my+1
       do k= -2,mz+1
       do i= 0,mx-1
-      ax(i,my,k)= ax(i,my,k) +ax(i,my+1,k) 
-      ay(i,my,k)= ay(i,my,k) +ay(i,my+1,k)
+      ax(i,my,k)= ax(i,my,k) +ax(i,my+1,k) ! ax(my) +ax(my+1)
+      ay(i,my,k)= ay(i,my,k) +ay(i,my+1,k) !  = ax(my)
       az(i,my,k)= az(i,my,k) +az(i,my+1,k)
       end do
       end do
@@ -3309,9 +3309,9 @@
       do k= -2,-1
       do j= 0,my   
       do i= 0,mx-1 
-      ax(i,j,mz+k)= ax(i,j,mz+k) +ax(i,j,k)  ! ax(-1)+ax(mz-1) -> ax(mz-1)
-      ay(i,j,mz+k)= ay(i,j,mz+k) +ay(i,j,k)
-      az(i,j,mz+k)= az(i,j,mz+k) +az(i,j,k)
+      ax(i,j,mz+k)= ax(i,j,k)  ! Fold back
+      ay(i,j,mz+k)= ay(i,j,k)
+      az(i,j,mz+k)= az(i,j,k)
       end do
       end do
       end do
@@ -3319,9 +3319,9 @@
       do k= mz,mz+1
       do j= 0,my
       do i= 0,mx-1
-      ax(i,j,k-mz)= ax(i,j,k-mz) +ax(i,j,k)  ! ax(mz)+ax(0) -> ax(0)
-      ay(i,j,k-mz)= ay(i,j,k-mz) +ay(i,j,k)
-      az(i,j,k-mz)= az(i,j,k-mz) +az(i,j,k)
+      ax(i,j,k-mz)= ax(i,j,k)  ! ax(mz) -> ax(0)
+      ay(i,j,k-mz)= ay(i,j,k)
+      az(i,j,k-mz)= az(i,j,k)
       end do
       end do
       end do
@@ -3342,14 +3342,14 @@
       real(C_DOUBLE),dimension(-2:mx+1,-1:my+1,-2:mz+1) :: ax
       integer(C_INT) i,j,k
 !***
-!  Collapse the initial array ax(-2:mx+1,-1:my+1,-2:mz+1) into the interior
-!  array of ax(0:mx-1,0:my,0:mz-1).
+!  Collapse the initial array ax(-2:mx+1,-1:my+1,-2:mz+1)  
+!  into the end array: ax(0:mx-1,0:my,0:mz-1)
 !  1) x-direction
 !
       do i= -2,-1
       do j= -1,my+1 
-      do k= -2,mz+1 
-      ax(mx+i,j,k)= ax(mx+i,j,k) +ax(i,j,k)  ! ax(-1)+ax(mx-1) -> ax(mx-1)
+      do k= -2,mz+1            !<-- Fold back
+      ax(mx+i,j,k)= ax(i,j,k)  !<-- ax(-1) -> ax(mx-1)
       end do
       end do
       end do
@@ -3357,7 +3357,7 @@
       do i= mx,mx+1
       do j= -1,my+1
       do k= -2,mz+1
-      ax(i-mx,j,k)= ax(i-mx,j,k) +ax(i,j,k)  ! ax(0)+ax(mx) -> ax(0)
+      ax(i-mx,j,k)= ax(i,j,k)  ! ax(mx) -> ax(0)
       end do
       end do
       end do
@@ -3365,18 +3365,18 @@
 !  2) y-direction
 !    Bound - fold back
 !
-!     j= -1 
+      j= -1 
       do k= -2,mz+1
       do i= 0,mx-1  
-      ax(i,0,k)= ax(i,0,k) +ax(i,-1,k) ! ax(0)+ax(-1) -> ax(0)
+      ax(i,0,k)= ax(i,0,k) +ax(i,-1,k) ! ax(0) +ax(-1) -> ax(0)
       end do
       end do
 !
-!     j= my+1
+      j= my+1
       do k= -2,mz+1
       do i= 0,mx-1
-      ax(i,my,k)= ax(i,my,k) +ax(i,my+1,k) ! ax(my)+ax(my+1)->ax(my)
-      end do
+      ax(i,my,k)= ax(i,my,k) +ax(i,my+1,k) ! ax(my) +ax(my+1)
+      end do                               !  = ax(my)
       end do
 !
 !  3) z-direction
@@ -3385,7 +3385,7 @@
       do k= -2,-1
       do j= 0,my   
       do i= 0,mx-1 
-      ax(i,j,mz+k)= ax(i,j,mz+k) +ax(i,j,k)  ! ax(mz-1)+ax(-1) -> ax(mz-1)
+      ax(i,j,mz+k)= ax(i,j,k)  ! Fold back
       end do
       end do
       end do
@@ -3393,7 +3393,7 @@
       do k= mz,mz+1
       do j= 0,my
       do i= 0,mx-1
-      ax(i,j,k-mz)= ax(i,j,k-mz) +ax(i,j,k)  ! ax(0)+ax(mz) -> ax(0)
+      ax(i,j,k-mz)= ax(i,j,k)  ! ax(mz) -> ax(0)
       end do
       end do
       end do
@@ -3785,6 +3785,8 @@
       integer(C_INT) io_pe
       common/iope66/ io_pe
 !
+!* $ mpif90 -mcmodel=medium -fPIC -O2 @mrg37-081A.f03 &> log
+!* $ mpiexec -n 6 a.out &  !! number_of_cpu's 
 !*  itermx= 1 
 ! 
       go to 1000
@@ -4347,8 +4349,8 @@
         i= mx/2
         j= my/2
         do k= 0,mz-1
-        write(11,'(3i4,1p3d12.3,2x,3d12.3)') i,j,k,ex(i,j,k),ey(i,j,k), &
-                      ez(i,j,k),bx(i,j,k),by(i,j,k),bz(i,j,k)
+        write(11,'(3i4,1p6d12.3)') i,j,k,ex(i,j,k),ey(i,j,k),ez(i,j,k), &
+                      bx(i,j,k),by(i,j,k),bz(i,j,k)
         end do
 !
         close(11)
