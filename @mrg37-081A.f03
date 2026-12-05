@@ -106,8 +106,8 @@
 !*  tr 'A-Z' 'a-z' <@mrg3.f >@mrg37.f03
 !*
 !* >> gfortran (Generic)
-!* $ mpif90 -mcmodel=medium -fPIC -O2 @mrg37-081A.f03 &> log
-!* $ mpiexec -n 6 a.out &  !! number_of_cpu's 
+!* $ mpif90 -mcmodel=medium -fPIC -o ax.out -O2 @mrg37-081A-7.f03 &> log
+!* $ mpiexec -n 6 ax.out &  !! number_of_cpu's 
 !*
 !* >> PGFortran (if installed)
 !* $ mpif90 -mcmodel=medium -fast -tp=px -O2 @mrg37-081A.f03 &> log
@@ -821,7 +821,7 @@
         call clocki (walltime4,size,cl_first)
 !
 !     if(io_pe.eq.1) then
-      if(iwrt(it,2*nha).eq.0 .and. io_pe.eq.1) then
+      if(iwrt(it,nha).eq.0 .and. io_pe.eq.1) then
 !
         open (unit=11,file=praefixc//'.11'//suffix2,             & 
               status='unknown',position='append',form='formatted')
@@ -3249,7 +3249,7 @@
       subroutine vmesh3 (ax,ay,az) 
 !-----------------------------------------------------------------------
 !  Move two meshes (either outside left or right) into inside 
-!  mesh= 0 or mx-1. Orikaesi (x,z), and oritatami (y).
+!  either mesh= 0 or mx-1. Ori kaesi (x,z), ori tatami (y)
 !
       use, intrinsic :: iso_c_binding
       implicit none
@@ -3258,15 +3258,15 @@
       real(C_DOUBLE),dimension(-2:mx+1,-1:my+1,-2:mz+1) :: ax,ay,az
       integer(C_INT) i,j,k
 !***
-!  Collapse the initial array ax(-2:mx+1,-1:my+1,-2:mz+1)  
-!  into the interior array: ax(0:mx-1,0:my,0:mz-1)
+!  Collapse the array ax(-2:mx+1,-1:my+1,-2:mz+1) into the interior 
+!  array of ax(0:mx-1,0:my,0:mz-1).
 !  1) x-direction:
 !
       do i= -2,-1
       do j= -1,my+1 
-      do k= -2,mz+1            !<-- Fold back
-      ax(mx+i,j,k)= ax(mx+i,j,k) +ax(i,j,k)  !<-- ax(-1) -> ax(mx-1)
-      ay(mx+i,j,k)= ay(mx+i,j,k) +ay(i,j,k)  !   to ax(i+mx)
+      do k= -2,mz+1 
+      ax(mx+i,j,k)= ax(mx+i,j,k) +ax(i,j,k)  ! ax(-1)+ax(mx-1) -> ax(mx-1)
+      ay(mx+i,j,k)= ay(mx+i,j,k) +ay(i,j,k) 
       az(mx+i,j,k)= az(mx+i,j,k) +az(i,j,k)
       end do
       end do
@@ -3275,7 +3275,7 @@
       do i= mx,mx+1
       do j= -1,my+1
       do k= -2,mz+1
-      ax(i-mx,j,k)= ax(i-mx,j,k) +ax(i,j,k)  ! ax(mx) -> ax(0)
+      ax(i-mx,j,k)= ax(i-mx,j,k) +ax(i,j,k)  ! ax(0)+ax(mx) -> ax(0)
       ay(i-mx,j,k)= ay(i-mx,j,k) +ay(i,j,k)
       az(i-mx,j,k)= az(i-mx,j,k) +az(i,j,k)
       end do
@@ -3285,20 +3285,20 @@
 !  2) y-direction
 !    Bound - fold back
 !
-      j= -1 
+!     j= -1 
       do k= -2,mz+1
       do i= 0,mx-1  
-      ax(i,0,k)= ax(i,0,k) +ax(i,-1,k) ! ax(0) +ax(-1) -> ax(0)
+      ax(i,0,k)= ax(i,0,k) +ax(i,-1,k) 
       ay(i,0,k)= ay(i,0,k) +ay(i,-1,k)
       az(i,0,k)= az(i,0,k) +az(i,-1,k)
       end do
       end do
 !
-      j= my+1
+!     j= my+1
       do k= -2,mz+1
       do i= 0,mx-1
-      ax(i,my,k)= ax(i,my,k) +ax(i,my+1,k) ! ax(my) +ax(my+1)
-      ay(i,my,k)= ay(i,my,k) +ay(i,my+1,k) !  = ax(my)
+      ax(i,my,k)= ax(i,my,k) +ax(i,my+1,k) 
+      ay(i,my,k)= ay(i,my,k) +ay(i,my+1,k)
       az(i,my,k)= az(i,my,k) +az(i,my+1,k)
       end do
       end do
@@ -3309,7 +3309,7 @@
       do k= -2,-1
       do j= 0,my   
       do i= 0,mx-1 
-      ax(i,j,mz+k)= ax(i,j,mz+k) +ax(i,j,k)  ! Fold back
+      ax(i,j,mz+k)= ax(i,j,mz+k) +ax(i,j,k)  ! ax(-1)+ax(mz-1) -> ax(mz-1)
       ay(i,j,mz+k)= ay(i,j,mz+k) +ay(i,j,k)
       az(i,j,mz+k)= az(i,j,mz+k) +az(i,j,k)
       end do
@@ -3319,7 +3319,7 @@
       do k= mz,mz+1
       do j= 0,my
       do i= 0,mx-1
-      ax(i,j,k-mz)= ax(i,j,k-mz) +ax(i,j,k)  ! ax(mz) -> ax(0)
+      ax(i,j,k-mz)= ax(i,j,k-mz) +ax(i,j,k)  ! ax(mz)+ax(0) -> ax(0)
       ay(i,j,k-mz)= ay(i,j,k-mz) +ay(i,j,k)
       az(i,j,k-mz)= az(i,j,k-mz) +az(i,j,k)
       end do
@@ -3331,7 +3331,7 @@
 !
 !
 !-----------------------------------------------------------------------
-      subroutine vmesh1 (q)
+      subroutine vmesh1 (ax)
 !-----------------------------------------------------------------------
 !  Copy vmesh3 -> vmesh1
 !
@@ -3339,17 +3339,17 @@
       implicit none
       include 'param_081A.h' 
 !                              +++++++++++++++++++++++
-      real(C_DOUBLE),dimension(-2:mx+1,-1:my+1,-2:mz+1) :: q
+      real(C_DOUBLE),dimension(-2:mx+1,-1:my+1,-2:mz+1) :: ax
       integer(C_INT) i,j,k
 !***
-!  Collapse the initial array q(-2:mx+1,-1:my+1,-2:mz+1)  
-!  into the end array: q(0:mx-1,0:my,0:mz-1)
+!  Collapse the initial array ax(-2:mx+1,-1:my+1,-2:mz+1) into the interior
+!  array of ax(0:mx-1,0:my,0:mz-1).
 !  1) x-direction
 !
       do i= -2,-1
       do j= -1,my+1 
-      do k= -2,mz+1            !<-- Fold back
-      q(mx+i,j,k)= q(mx+i,j,k) +q(i,j,k)  !<-- q(-1) -> q(mx-1)
+      do k= -2,mz+1 
+      ax(mx+i,j,k)= ax(mx+i,j,k) +ax(i,j,k)  ! ax(-1)+ax(mx-1) -> ax(mx-1)
       end do
       end do
       end do
@@ -3357,7 +3357,7 @@
       do i= mx,mx+1
       do j= -1,my+1
       do k= -2,mz+1
-      q(i-mx,j,k)= q(i-mx,j,k) +q(i,j,k)  ! q(mx) -> q(0)
+      ax(i-mx,j,k)= ax(i-mx,j,k) +ax(i,j,k)  ! ax(0)+ax(mx) -> ax(0)
       end do
       end do
       end do
@@ -3365,42 +3365,35 @@
 !  2) y-direction
 !    Bound - fold back
 !
-      j= -1 
+!     j= -1 
       do k= -2,mz+1
       do i= 0,mx-1  
-      q(i,0,k)= q(i,0,k) +q(i,-1,k) ! q(0) +q(-1) -> q(0)
+      ax(i,0,k)= ax(i,0,k) +ax(i,-1,k) ! ax(0)+ax(-1) -> ax(0)
       end do
       end do
 !
-      j= my+1
+!     j= my+1
       do k= -2,mz+1
       do i= 0,mx-1
-      q(i,my,k)= q(i,my,k) +q(i,my+1,k) ! q(my) +q(my+1)
-      end do                               !  = q(my)
+      ax(i,my,k)= ax(i,my,k) +ax(i,my+1,k) ! ax(my)+ax(my+1)->ax(my)
+      end do
       end do
 !
 !  3) z-direction
 !   Periodic
-!  kl: 0.125, k: 0.75, kr: 0.125
-!    -1         0        1
-!    mz-2       mz-1     mz
 !
-!  k= -2 -> q(mz-2)= q(-2)
-!  k= -1 -> q(mz-1)= q(-1)
-!  k=  0 -> q(mz  )= q( 0)
       do k= -2,-1
       do j= 0,my   
       do i= 0,mx-1 
-      q(i,j,mz+k)= q(i,j,mz+k) +q(i,j,k)  ! Fold back
+      ax(i,j,mz+k)= ax(i,j,mz+k) +ax(i,j,k)  ! ax(mz-1)+ax(-1) -> ax(mz-1)
       end do
       end do
       end do
 !
-!  k= mz -> q(0)= q(mz)
       do k= mz,mz+1
       do j= 0,my
       do i= 0,mx-1
-      q(i,j,k-mz)= q(i,j,k-mz) +q(i,j,k)  ! q(mz) -> q(0)
+      ax(i,j,k-mz)= ax(i,j,k-mz) +ax(i,j,k)  ! ax(0)+ax(mz) -> ax(0)
       end do
       end do
       end do
@@ -3587,25 +3580,13 @@
       end do
       end do
 !
-!     if(io_pe.eq.1) then
-      if(iwrt(it,nha).eq.0 .and. io_pe.eq.1) then
+      if(io_pe.eq.1) then
         open (unit=11,file=praefixc//'.11'//suffix2,             & 
               status='unknown',position='append',form='formatted')
 !
         i= mx/2
         k= mz/2
-        write(11,*) 'Magnetic field at k=',k
-!
-        do j= 0,my
-        if(mod(j,5).eq.1) then
-        write(11,'("j,k=",2i4,1p3d12.3)') &
-                                j,k,bx(i,j,k),by(i,j,k),bz(i,j,k)
-        end if
-        end do
-!
-        i= mx/2
-        k= 10 +mz/2
-        write(11,*) 'Magnetic field at k=',k
+        write(11,*) 'Magnetic initial field at k=',k
 !
         do j= 0,my
         if(mod(j,5).eq.1) then
@@ -3617,44 +3598,10 @@
         close(11)
       end if 
 !
-! if a periodic case
-!     do j= 0,my
-!     do k= 0,mz-1
-!     bx(0,j,k)= 0
-!     by(0,j,k)= by(mx-1,j,k)
-!     bz(0,j,k)= bz(mx-1,j,k)
-!
-!     bx(mx-1,j,k)= 0
-!     by(mx-1,j,k)= by(mx-2,j,k)
-!     bz(mx-1,j,k)= bz(mx-2,j,k)
-!     end do
-!     end do
-!
-!     do i= 0,mx-1
-!     do j= 0,my
-!     bx(i,j,0)= bx(i,j,mz-1)
-!     by(i,j,0)= by(i,j,mz-1)
-!     bz(i,j,0)= 0
-!
-!     bx(i,j,mz-1)= bx(i,j,0)
-!     by(i,j,mz-1)= by(i,j,0)
-!     bz(i,j,mz-1)= 0
-!     end do
-!     end do
-!
-!*  Adding the dc component.
-!
-!     do 260 k= 1,mz
-!     do 260 i= 1,mx
-!     bx(i,k)=  bx(i,k) +bxc
-!     by(i,k)=  by(i,k) +byc
-!     bz(i,k)=  bz(i,k) +bzc
-! 260 continue
-!
 !***********************************************************************
 !*  2(a):  Electric field (transverse).                                *
 !***********************************************************************
-!     << need to take the transverse part here >>
+!   << Need to take the transverse part here >>
 !
       do k= 0,mz-1
       do j= 0,my 
@@ -3738,18 +3685,18 @@
 !**** 11/10/89 ******************************************* 4/18/92 *****
 !*                                                                     *
 !*   This field-solver is designed for inhomogeneous and magnetized    *
-!*   plasmas. since the field is solved in the real space, almost any  *
-!*   deformation of the plasmas is allowed.                            *
+!*   plasmas.  since the field is solved in the real space, almost     *
+!*   any deformation of the plasmas is allowed.                        *
 !*                                                                     *
-!*   (Ref.: M.Tanaka, J.Comput.Phys. 1992)                             *
+!*   (ref.: M.Tanaka, J.Comput.Phys. 1992.)                            *
 !********************************************************* 3/09/87 *****
 !*                                                                     *
-!*   The E*B, grad-b and curvature drift currents of the electrons     *
+!*   The e*b, grad-b and curvature drift currents of the electrons     *
 !*   are incorporated in the "coupled field-particle equation".        *
 !*   this equation is free from the courant condition by virtue of     *
 !*   its full-implicitness.                                            *
 !*                                                                     *
-!*   (Ref.: M. Tanaka, J.Comput.Phys., vol.79, p.209, 1988)            *
+!*   (Ref.:  J.Comput.Phys., vol.79, p.209 (1988))                     *
 !***********************************************************************
 !
       use, intrinsic :: iso_c_binding
@@ -3761,25 +3708,25 @@
 !
       real(C_DOUBLE),dimension(-2:mx+1,-1:my+1,-2:mz+1) :: &
                      ex,ey,ez,bx,by,bz,ex0,ey0,ez0,bx0,by0,bz0, &
-                     qix,qiy,qiz,qex,qey,qez,emx,emy,emz,       &
-                     qi,qe,amu,avhh,pot,gnu
+                     qix,qiy,qiz,qex,qey,qez,qi,qe,emx,emy,emz, &
+                     amu,avhh,pot
+!                              ++++++++
       common/fields/ ex,ey,ez,bx,by,bz,ex0,ey0,ez0,bx0,by0,bz0
       common/srimp7/ qix,qiy,qiz,qex,qey,qez,emx,emy,emz,qi,qe
-      common/srimp8/ amu,avhh
       common/sclpot/ pot
-      common/dragcf/ gnu
 !
       real(C_DOUBLE),dimension(0:my) :: filt 
       common/bpfilt/ filt
 !                              ++++++++
       real(C_DOUBLE),dimension(-2:mx+1,-1:my+1,-2:mz+1) :: &
                                            exa,eya,eza,bxa,bya,bza, &
-                                           bss,cjx,cjy,cjz,grh,     &
-                                           rhsx,rhsy,rhsz
+                                           bss,rhsx,rhsy,rhsz,      &
+                                           cjx,cjy,cjz
 !          +++++++
       real(C_float),dimension(0:mx-1,0:my,0:mz-1) :: &
-                                     eex,eey,eez,bbx,bby,bbz,qqi,qqq
+                                           eex,eey,eez,bbx,bby,bbz
 !------------------------------------------------------------------
+!
       integer(C_INT) pxl,pxc,pxr,pyl,pyc,pyr,pzl,pzc,pzr
       common/table/  pxl(-2:mx+1),pxc(-2:mx+1),pxr(-2:mx+1), &
                      pyl(-1:my+1),pyc(-1:my+1),pyr(-1:my+1), &
@@ -3799,23 +3746,29 @@
 !
       real(C_DOUBLE) xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,   &
                      qspec,wspec,veth,te_by_ti,wce_by_wpe,thb,       &
-                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,      & 
-                     q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
+                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     &
+                     q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  & 
                      qqwi,qqwe,vthx,vthz,vdr,vbeam,                  &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
                      edec,tdec
       common/parm2/  xmax,ymax,zmax,hxi,hyi,hzi,xmaxe,ymaxe,zmaxe,   &
                      qspec(4),wspec(4),veth,te_by_ti,wce_by_wpe,thb, &
-                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,      &
+                     rwd,pi,ait,t8,dt,aimpl,adt,hdt,ahdt2,adtsq,     &
                      q0,qi0,qe0,aqi0,aqe0,epsln1,qwi,qwe,aqwi,aqwe,  &
                      qqwi,qqwe,vthx(4),vthz(4),vdr(4),vbeam(4),      &
                      efe,efb,etot0,bxc,byc,bzc,vlima,vlimb,bmin,emin,&
                      edec(3000,12),tdec(3000)
 !
+      real(C_DOUBLE) vrg1,rwd2,anbar
+      common/vring/  vrg1
+!
+      character(len=8) poiss_sol
+      common/poiss/ poiss_sol
+!
       real(C_DOUBLE) wkix,wkih,wkex,wkeh
       common/wkinel/ wkix,wkih,wkex,wkeh
 !
-      real(C_DOUBLE) ase,asb,asl,we,wb,wl,sbp2,sep2,wbp2,wep2
+      real(C_DOUBLE) ase,asb,asl,we,wb,wl,rsdll,sbp2,sep2,wbp2,wep2
       integer(C_INT) iterm,iterf,iters
       common/emiter/ ase,asb,asl,we,wb,wl,iterm,iterf,iters
 !
@@ -3823,26 +3776,22 @@
                      itag,iwrt,iperio 
       real(C_DOUBLE) hxhy4,hxhz4,hyhz4,dtic,dtic2,dtice,dtice2, &
                      rax,ray,raz,aex,aey,aez,grhx,grhy,grhz,    &
-                     grbx,grby,grbz,bsq2,bsa1,                  &
-                     ehh,ebx,eby,ebz,drag,cjy1,cjy2,sb2,se2,aldt2
+                     bsq2,bsa1,ehh,ebx,eby,ebz,                 &
+                     cjy1,cjy2,sb2,se2,aldt2
 !
       integer(C_INT),dimension(mxyz) :: arrayx,arrayy,arrayz
       common/array1d/ arrayx,arrayy,arrayz
 !
       integer(C_INT) io_pe
       common/iope66/ io_pe
-! 
-!***********************************************************************
-!* 1. Accumulate the source moments in fulmov (ipc).                   *
-!***********************************************************************
-!-----------------------------------------------------------------------
-!*  Define rhsx-rhsz for points of the inner domain.  
-!-----------------------------------------------------------------------
-!***********************************************************************
-!  The subroutine /prefld/ is at the bottom of this /emfield/.:
-!  itermx= 1 
 !
-      logical :: if_magnet= .false.  
+!*  itermx= 1 
+! 
+      go to 1000
+!
+!--------------------------
+      entry prefld
+!--------------------------
 !
       do k= 0,mz-1
       do j= 0,my
@@ -3854,7 +3803,68 @@
       end do
       end do
 !
+!
+      do k= 0,mz-1
+      do j= 1,my-1
+      do i= 0,mx-1
+      ir= pxr(i)
+      il= pxl(i)
+!
+      kr= pzr(k)
+      kl= pzl(k)
+!
+      bx(i,j,k)= bx0(i,j,k) +dt*( (eya(i,j,kr)  -eya(i,j,kl))/hz2  &
+                                 -(eza(i,j+1,k) -eza(i,j-1,k))/hy2)
+!
+      by(i,j,k)= by0(i,j,k) +dt*( (eza(ir,j,k) -eza(il,j,k))/hx2   &
+                                 -(exa(i,j,kr) -exa(i,j,kl))/hz2 )
+!
+      bz(i,j,k)= bz0(i,j,k) +dt*( (exa(i,j+1,k) -exa(i,j-1,k))/hy2 &
+                                 -(eya(ir,j,k) -eya(il,j,k))/hx2 )
+      end do
+      end do
+      end do
+!
+!  only j=0 and j=my
+      do k= 0,mz-1
+      do i= 0,mx-1
+      ir= pxr(i)
+      il= pxl(i)
+!
+      kr= pzr(k)
+      kl= pzl(k)
 !*
+      bx(i,0,k)= bx0(i,0,k) +dt*( (eya(i,0,kr) -eya(i,0,kl))/hz2 &
+                                -2*eza(i,1,k)/hy2) 
+      by(i,0,k)= 0
+      bz(i,0,k)= bz0(i,0,k) +dt*( 2*exa(i,1,k)/hy2 &
+                                  -(eya(ir,0,k) -eya(il,0,k))/hx2) 
+!
+      bx(i,my,k)= bx0(i,my,k) +dt*( (eya(i,my,kr) -eya(i,my,kl))/hz2 &
+                                  +2*eza(i,my-1,k)/hy2)
+      by(i,my,k)= 0
+      bz(i,my,k)= bz0(i,my,k) +dt*(-2*exa(i,my-1,k)/hy2 &
+                                    -(eya(ir,my,k) -eya(il,my,k))/hx2)
+      end do
+      end do
+!
+!*  Anchor field (smooth).
+!
+!     syme= -1
+!     call filt3e (ex,ey,ez,0.,0.,0.,ifilx,ifily,ifilz,syme)
+!-------------------
+      return
+!-------------------
+!
+!***********************************************************************
+!* 1. Accumulate the source moments in fulmov, drmove (ipc).           *
+!***********************************************************************
+!-----------------------------------------------------------------------
+!*  Define rhsx-rhsz for points of the inner domain.  
+!-----------------------------------------------------------------------
+!  Need rhsx-rhsz: expanded later
+ 1000 continue
+!
       hxhy4= hx2*hy2  !<<- aldt2 description is hxhy4
       hxhz4= hx2*hz2
       hyhz4= hy2*hz2 
@@ -3917,7 +3927,6 @@
       end do
       end do
 !
-!
 !***********************************************************************
 !* 2. The current density: jx(t+adt) +djx(b(n+aimpl)) -djx(b(n)).      *
 !***********************************************************************
@@ -3973,8 +3982,6 @@
 !     e(n+aimpl) and b(n+aimpl) fields.
 !-----------------------------------------------------------------------
 !
-      drag=  1.d0 +aimpl*gnu(i,j,k)*hdt
-!
       if(j.eq.0 .or. j.eq.my) then
         cjx(i,j,k)= 0
         cjy(i,j,k)= 0
@@ -3998,17 +4005,16 @@
             +qe(i,j,k)*adt*qwe*(aez +dtice2*ehh*raz +dtice*ebz) &
                                                  /(1.d0+dtice2)
       end if
+!
       end do 
       end do
       end do
-!
 !
 !-----------------------------------------------------------------------
 !*  The magnetic terms and magnetization current (pseudo drift current).
 !-----------------------------------------------------------------------
 !
-      if(if_magnet) then
-!*
+      if(.false.) then
       do k= 0,mz-1
       do j= 1,my-1 
       do i= 0,mx-1
@@ -4025,38 +4031,6 @@
 !
       dtice = hdt*qwe*bsa1
       dtice2= dtice**2
-!
-      if(j.lt.0 .or. j.ge.my) then  ! 11/08
-        grbx= 0
-        grby= 0
-        grbz= 0
-      else
-        grbx= (bss(ir,j,k) -bss(il,j,k))/hx2
-        grby= (bss(i,j+1,k) -bss(i,j,k))/hy  ! j=0    -> bss.L 0
-        grbz= (bss(i,j,kr) -bss(i,j,kl))/hz2 ! j=my-1 -> bss.R m
-      end if 
-!
-!  mue/(qspec(2)*B) (b x dB/dx) ...grx(i,j,k)
-!     grx(i,j,k)= ray*grbz -raz*grby
-!     gry(i,j,k)= raz*grbx -rax*grbz
-!     grz(i,j,k)= rax*grby -ray*grbx
-!
-!  vhh**2*wspec(2)/(qspec(2)*B) curl_(b x dB/dx)
-!  ach=  qw*epara -(mue(l)/wspec(2))*grha  !<<- parallel of dB/dx
-      grh(i,j,k)=  rax*(bxa(ir,j,k) -bxa(il,j,k))/hx2  &
-                 + ray*(bya(i,j+1,k)-bya(i,j,k)) /hy   &
-                 + raz*(bza(i,j,kr) -bza(i,j,kl))/hz2
-!
-      grhx= grh(i,j,k)*rax
-      grhy= grh(i,j,k)*ray
-      grhz= grh(i,j,k)*raz
-!
-!     crx(i,j,k)= ray*grhz -raz*grhy
-!     cry(i,j,k)= raz*grhx -rax*grhz
-!     crz(i,j,k)= rax*grhy -ray*grhx
-!
-!     mue1= amu(i,j,k)/qspec(2)
-!     vhh2= avhh(i,j,k)**2*wspec(2)/qspec(2)
 !
 !     +++++++++++++++++
       cjx(i,j,k)= cjx(i,j,k) &
@@ -4184,11 +4158,11 @@
 ! 
       iterf= 150  !<<- iterf must be >= 1
 !
-!    +++++++++++++ R ++++++ Source ++++++++++++++++++++++++++++++++
+!     ++++++++++++ r ++++++ s ++++++++++++++++++++++++++++++++++++
       call cfpsol (ex,ey,ez,rhsx,rhsy,rhsz,np1,np2,nz1,nz2,ipar, &
                    iterm,iterf) 
-!    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ 
-!*
+!     ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ 
+!***
       if(mod(it,5).eq.1) then
         syme= -1 
         call outmesh3 (ex,ey,ez) 
@@ -4250,14 +4224,14 @@
       bx(i,0,k)= bx0(i,0,k) +dt*( (eya(i,0,kr) -eya(i,0,kl))/hz2 &
                                 -2*eza(i,1,k)/hy2) 
       by(i,0,k)= 0
-      bz(i,0,k)= bz0(i,0,k) +dt*(-(eya(ir,0,k) -eya(il,0,k))/hx2 &
-                                +2*exa(i,1,k)/hy2) 
+      bz(i,0,k)= bz0(i,0,k) +dt*( 2*exa(i,1,k)/hy2 &
+                                  -(eya(ir,0,k) -eya(il,0,k))/hx2) 
 !
       bx(i,my,k)= bx0(i,my,k) +dt*( (eya(i,my,kr) -eya(i,my,kl))/hz2 &
-                                 +2*eza(i,my,k)/hy2)
+                                  +2*eza(i,my-1,k)/hy2)
       by(i,my,k)= 0
-      bz(i,my,k)= bz0(i,my,k) +dt*(-(eya(ir,my,k) -eya(il,my,k))/hx2 &
-                                 -2*exa(i,my,k)/hy2) 
+      bz(i,my,k)= bz0(i,my,k) +dt*(-2*exa(i,my-1,k)/hy2 &
+                                    -(eya(ir,my,k) -eya(il,my,k))/hx2)
       end do
       end do
 !
@@ -4295,25 +4269,17 @@
 !*    wb and we: convergence index.
 !-----------------------------------------------------------------------
 !
-      we=    se2/float(3*mxyz)
-      wb=    sb2/float(3*mxyz)
-      wep2= sep2/float(2*mxyz)
+      wb  =  sb2/float(3*mxyz)
+      we  =  se2/float(3*mxyz)
       wbp2= sbp2/float(2*mxyz)
-      asb= 0 
-      ase= 0
+      wep2= sep2/float(2*mxyz)
 !
 !        +++++++++++++++++
       if(iwrt(it,nha).eq.0 .and. io_pe.eq.1) then
-!
         edec(ldec,1)=  wb
         edec(ldec,2)=  we
         edec(ldec,3)=  wbp2
         edec(ldec,4)=  wep2
-!
-        open (unit=11,file=praefixc//'.11'//suffix2,             & 
-              status='unknown',position='append',form='formatted')
-        write(11,*) 'we, wb=',we,wb 
-        close(11)
       end if
 !
 !***
@@ -4322,8 +4288,11 @@
 !*  End of itermx loop
 !***
 !
-      if(io_pe.eq.1 .and. iwrt(it,nplot).eq.0) then
-! 
+      if(io_pe.eq.1) then
+        if(iwrt(it,nplot).eq.0) then
+!                  +++++
+!       if(mod(it,10).eq.1) then
+!
         call lblbot (t8)
 !
         do k= 0,mz-1
@@ -4332,8 +4301,6 @@
         eex(i,j,k)= ex(i,j,k)
         eey(i,j,k)= ey(i,j,k)
         eez(i,j,k)= ez(i,j,k)
-!
-        qqi(i,j,k)= qi(i,j,k)
         end do
         end do
         end do
@@ -4347,17 +4314,15 @@
         call fplot3 (eex,eey,eez,0.,0.,0.,real(xmax),real(ymax),real(zmax), &
                      iperio,itag,'E cfpsol',8)
 !
-        call cplot3 (qqi,real(xmax),real(ymax),real(zmax),'ion.dens',8)
-!
 !
         do k= 0,mz-1
         do j= 0,my  
         do i= 0,mx-1
+!       bbx(i,j,k)= qix(i,j,k) +qex(i,j,k)
+!
         bbx(i,j,k)= bx(i,j,k)
         bby(i,j,k)= by(i,j,k)
         bbz(i,j,k)= bz(i,j,k)
-!
-        qqq(i,j,k)= qi(i,j,k) +qe(i,j,k)
         end do
         end do
         end do
@@ -4367,97 +4332,29 @@
         itag= 5
         call fplot3 (bbx,bby,bbz,0.,0.,0.,real(xmax),real(ymax),real(zmax), &
                      iperio,itag,'bx by bz',8)
-!
-        call cplot3 (qqq,real(xmax),real(ymax),real(zmax),'ion+e dn',8)
         close(77)
 !
+        end if
+      end if
 !
-!       if(.false.) then
-        if(.true.) then
+!     if(.false.) then
+      if(iwrt(it,nha).eq.0 .and. io_pe.eq.1) then
         open (unit=11,file=praefixc//'.11'//suffix2,             & 
               status='unknown',position='append',form='formatted')
-        write(11,*) 'EM fields ex,ey,ez,bx,by,bz, t8=',t8
+!
+        write(11,*) '# electric and magnetic fields, t8=',t8
 !
         i= mx/2
-        k= mz/2
-        do j= 0,my-1,5
-        write(11,'(3i4,1p6d12.3)') i,j,k,ex(i,j,k),ey(i,j,k),ez(i,j,k), &
-                      bx(i,j,k),by(i,j,k),bz(i,j,k)
+        j= my/2
+        do k= 0,mz-1
+        write(11,'(3i4,1p3d12.3,2x,3d12.3)') i,j,k,ex(i,j,k),ey(i,j,k), &
+                      ez(i,j,k),bx(i,j,k),by(i,j,k),bz(i,j,k)
         end do
+!
         close(11)
-        end if
-!
       end if
-!*
+!
       return
-!***********************************************************************
-!--------------------------
-      entry prefld
-!--------------------------
-!
-      do k= 0,mz-1
-      do j= 0,my
-      do i= 0,mx-1
-      exa(i,j,k) = aimpl*ex(i,j,k) +(1.d0-aimpl)*ex0(i,j,k)
-      eya(i,j,k) = aimpl*ey(i,j,k) +(1.d0-aimpl)*ey0(i,j,k)
-      eza(i,j,k) = aimpl*ez(i,j,k) +(1.d0-aimpl)*ez0(i,j,k)
-      end do
-      end do
-      end do
-!
-!
-      do k= 0,mz-1
-      do j= 1,my-1
-      do i= 0,mx-1
-      ir= pxr(i)
-      il= pxl(i)
-!
-      kr= pzr(k)
-      kl= pzl(k)
-!
-      bx(i,j,k)= bx0(i,j,k) +dt*( (eya(i,j,kr)  -eya(i,j,kl))/hz2  &
-                                 -(eza(i,j+1,k) -eza(i,j-1,k))/hy2)
-!
-      by(i,j,k)= by0(i,j,k) +dt*( (eza(ir,j,k) -eza(il,j,k))/hx2   &
-                                 -(exa(i,j,kr) -exa(i,j,kl))/hz2 )
-!
-      bz(i,j,k)= bz0(i,j,k) +dt*( (exa(i,j+1,k) -exa(i,j-1,k))/hy2 &
-                                 -(eya(ir,j,k) -eya(il,j,k))/hx2 )
-      end do
-      end do
-      end do
-!
-!
-      do k= 0,mz-1
-      do i= 0,mx-1
-      ir= pxr(i)
-      il= pxl(i)
-!
-      kr= pzr(k)
-      kl= pzl(k)
-!*
-      bx(i,0,k)= bx0(i,0,k) +dt*( (eya(i,0,kr) -eya(i,0,kl))/hz2 &
-                                -2*eza(i,1,k)/hy2) 
-      by(i,0,k)= 0
-      bz(i,0,k)= bz0(i,0,k) +dt*(-(eya(ir,0,k) -eya(il,0,k))/hx2 &
-                                +2*exa(i,1,k)/hy2) 
-!
-      bx(i,my,k)= bx0(i,my,k) +dt*( (eya(i,my,kr) -eya(i,my,kl))/hz2 &
-                                 +2*eza(i,my,k)/hy2)
-      by(i,my,k)= 0
-      bz(i,my,k)= bz0(i,my,k) +dt*(-(eya(ir,my,k) -eya(il,my,k))/hx2 &
-                                 -2*exa(i,my,k)/hy2) 
-      end do
-      end do
-!
-!*  Anchor field (smooth).
-!
-!     syme= -1
-!     call filt3e (ex,ey,ez,0.,0.,0.,ifilx,ifily,ifilz,syme)
-!-------------------
-      return
-!-------------------
-!
       end subroutine emfild
 !
 !
@@ -5489,7 +5386,7 @@
       rpr(2) = eps
       rpr(3) = t5 - t1
 !
-      if(iwrt(it,2*nha).eq.0 .and. io_pe.eq.1) then
+      if(iwrt(it,nha).eq.0 .and. io_pe.eq.1) then
 !     if(.false.) then
         open (unit=11,file=praefixc//'.11'//suffix2,             & 
               status='unknown',position='append',form='formatted')
@@ -5762,7 +5659,7 @@
  2000 itrm = itr
       eps  = rsdl
 !
-      if(iwrt(it,2*nha).eq.0 .and. io_pe.eq.1) then
+      if(iwrt(it,nha).eq.0 .and. io_pe.eq.1) then
         open (unit=11,file=praefixc//'.11'//suffix2,             & 
               status='unknown',position='append',form='formatted')
 !
